@@ -133,10 +133,10 @@
     return { items: out, incomplete: false };
   }
 
-  const VIDEO_EXT = /\.(mp4|webm)(\?|#|$)/i;
+  const VIDEO_EXT = /\.(mp4|m4v|webm)(\?|#|$)/i;
   // monbooru will not take these, so monloader declines them up front.
   // An extensionless URL is left to monloader: CDN images often have none.
-  const DECLINED_EXT = /\.(svg|bmp|tiff?|heic|heif|m4v|mov|mkv|avi|ogv)(\?|#|$)/i;
+  const DECLINED_EXT = /\.(svg|bmp|tiff?|heic|heif|mov|mkv|avi|ogv)(\?|#|$)/i;
 
   function classify(url) {
     if (url.startsWith('data:')) return 'data';
