@@ -162,6 +162,8 @@ header { display: flex; align-items: last baseline; justify-content: space-betwe
 .fpick-morebtn:hover { color: var(--link); }
 .fpick-note { padding: 2px 8px; }
 .fpick-newrow { display: flex; align-items: baseline; gap: 6px; padding: 2px 8px; font-size: 12px; }
-.fpick-newform { display: inline-flex; align-items: baseline; gap: 4px; padding: 2px 8px 2px 26px; font-size: 12px; }
-.fpick-newform[hidden] { display: none; }
-.fpick-newname { padding: 0 4px; font-size: 12px; width: 12ch; }
+.fpick-newform { display: flex; align-items: baseline; gap: 4px; padding: 2px 8px 2px 26px; font-size: 12px; }
+.fpick-newrow .fpick-newform { flex: 1; min-width: 0; padding: 0; }
+.fpick-newform[hidden], .fpick-newrow .sact[hidden] { display: none; }
+.fpick-newform .muted { flex: 0 1 auto; max-width: 50%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fpick-newname { flex: 1; width: 0; min-width: 0; padding: 0 4px; font-size: 12px; }

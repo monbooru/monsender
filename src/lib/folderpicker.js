@@ -48,9 +48,7 @@
     input.id = opts.id || 'fpick-input';
     input.setAttribute('aria-label', opts.label || 'folder');
     input.value = opts.value || '';
-    const browse = action(doc, '[browse]');
-    browse.classList.add('small');
-    line.append(...(opts.lead || []), input, browse);
+    line.append(...(opts.lead || []), input);
     const suggest = el(doc, 'div', 'fpick-suggest');
     suggest.hidden = true;
 
@@ -67,9 +65,9 @@
     const newUnder = el(doc, 'span', 'muted');
     const newName = el(doc, 'input', 'fpick-newname');
     newName.type = 'text';
-    newName.placeholder = 'name';
-    const newOk = action(doc, '[ok]');
-    newForm.append(newUnder, newName, newOk);
+    newName.placeholder = 'new folder';
+    newName.setAttribute('aria-label', 'new folder');
+    newForm.append(newUnder, newName);
     newRow.append(el(doc, 'span', 'fpick-spacer'), newBtn, newForm);
     panel.append(top, tree, newRow);
 
@@ -175,10 +173,11 @@
 
     // Every opening reloads, so a folder made or removed since shows.
     function openPanel(open) {
+      if (panel.hidden === !open) return;
+      if (!open) takeNewFolder();
       panel.hidden = !open;
-      browse.textContent = open ? '[close]' : '[browse]';
       if (open) {
-        closeNewFolder();
+        closeSuggest();
         treeSeq++;
         loadLevel(tree, '', 1, treeSeq);
       }
@@ -187,9 +186,10 @@
     function openNewFolder() {
       const under = value();
       newForm.dataset.under = under ? under + '/' : '';
-      newUnder.textContent = newForm.dataset.under;
       const active = tree.querySelector('.fpick-row.active');
+      newUnder.textContent = active ? '' : newForm.dataset.under;
       if (active) active.after(newForm);
+      newBtn.hidden = true;
       newForm.hidden = false;
       newName.value = '';
       newName.focus();
@@ -198,13 +198,15 @@
     // Back to its own row, also ahead of a reload that would take it along.
     function closeNewFolder() {
       newForm.hidden = true;
+      newBtn.hidden = false;
       newRow.appendChild(newForm);
     }
 
     function takeNewFolder() {
+      if (newForm.hidden) return;
       const name = trimSlashes(newName.value);
-      if (name) pick(newForm.dataset.under + name);
       closeNewFolder();
+      if (name) pick(newForm.dataset.under + name);
     }
 
     async function runSearch() {
@@ -226,13 +228,17 @@
     }
 
     input.addEventListener('input', () => {
+      openPanel(false);
       markActive();
       if (opts.onChange) opts.onChange(value());
       clearTimeout(typingTimer);
       typingTimer = setTimeout(runSearch, SUGGEST_DELAY_MS);
     });
     input.addEventListener('keydown', (e) => {
-      if (suggest.hidden) return;
+      if (suggest.hidden) {
+        if (e.key === 'Escape' && !panel.hidden) { e.preventDefault(); openPanel(false); }
+        return;
+      }
       const items = Array.from(suggest.children);
       const focused = suggest.querySelector('.kbd-focused');
       let idx = items.indexOf(focused);
@@ -251,12 +257,17 @@
       }
     });
     input.addEventListener('blur', closeSuggest);
-    onActivate(browse, () => openPanel(panel.hidden));
+    input.addEventListener('focus', () => openPanel(true));
+    input.addEventListener('click', () => openPanel(true));
+    box.addEventListener('focusout', (e) => {
+      if (e.target === newName) takeNewFolder();
+      if (e.relatedTarget && !box.contains(e.relatedTarget)) openPanel(false);
+    });
+    doc.addEventListener('click', (e) => { if (!box.contains(e.target)) openPanel(false); });
     onActivate(newBtn, openNewFolder);
-    onActivate(newOk, takeNewFolder);
     newName.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') { e.preventDefault(); takeNewFolder(); }
-      else if (e.key === 'Escape') { e.preventDefault(); closeNewFolder(); }
+      else if (e.key === 'Escape') { e.preventDefault(); closeNewFolder(); input.focus(); }
     });
 
     return {
