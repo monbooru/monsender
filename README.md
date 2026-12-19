@@ -1,6 +1,6 @@
 # monsender
 
-A Firefox and Chrome extension for [monloader](https://github.com/monbooru/monloader). It sends the page you're on, a right-clicked image or video, or images you pick from the page to monloader's download queue, which pushes them into [monbooru](https://github.com/monbooru/monbooru).
+A Firefox and Chrome extension for [monloader](https://github.com/monbooru/monloader). It sends the page you're on, a right-clicked image, video or link, or images you pick from the page to monloader's download queue, which pushes them into [monbooru](https://github.com/monbooru/monbooru).
 
 [![Download for Firefox](https://img.shields.io/badge/download%20for-Firefox-5c6bc0?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/en-US/firefox/addon/monsender/)
 [![Download for Chrome](https://img.shields.io/badge/download%20for-Chrome-5c6bc0?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/monsender/jhiaelblkhpfbmaijnlbmhpcjhghnack)
@@ -8,7 +8,7 @@ A Firefox and Chrome extension for [monloader](https://github.com/monbooru/monlo
 ## Features
 
 - Send the current page from the toolbar button or with Ctrl+Shift+L
-- Right-click an image or video and choose **Send to monloader**
+- Right-click an image, a video or a link and choose **Send to monloader**
 - Scan a page for images and pick which to send from a side panel
 - Watch and manage the monloader queue
 

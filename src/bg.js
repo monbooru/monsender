@@ -126,7 +126,7 @@ browser.runtime.onMessage.addListener((msg) => {
 async function setupMenus() {
   try { await browser.contextMenus.removeAll(); } catch (e) { /* a failing removeAll must not stop the entry being created */ }
   try {
-    browser.contextMenus.create({ id: 'ml-send', title: 'Send to monloader', contexts: ['image', 'video'] });
+    browser.contextMenus.create({ id: 'ml-send', title: 'Send to monloader', contexts: ['image', 'video', 'link'] });
   } catch (e) { /* a duplicate id on a re-run of onInstalled */ }
 }
 browser.runtime.onInstalled.addListener(setupMenus);
@@ -135,6 +135,7 @@ browser.runtime.onStartup.addListener(setupMenus);
 // A tagged post or page beats the raw file, and so does a 'blind' one: on
 // a booru the file is likely an unfetchable CDN link.
 async function resolveMenuTarget(cfg, info) {
+  if (!info.srcUrl && !info.mediaType) return /^https?:/i.test(info.linkUrl || '') ? info.linkUrl : null;
   if (cfg.baseUrl) {
     for (const cand of [info.linkUrl, info.pageUrl]) {
       if (!cand) continue;
@@ -213,6 +214,7 @@ async function onMenuClick(info, tab) {
     await sendUrl(up, { options: { pageUrl: info.pageUrl } });
     return;
   }
-  await sendUrl(target, file ? { options: { pageUrl: info.pageUrl } } : undefined);
+  const raw = file || ML.urls.isImageUrl(target);
+  await sendUrl(target, raw ? { options: { pageUrl: info.pageUrl } } : undefined);
 }
 browser.contextMenus.onClicked.addListener(onMenuClick);
