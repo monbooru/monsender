@@ -98,7 +98,7 @@
   }
 
   const listGalleries = (cfg) => call(cfg, 'GET', '/api/v1/galleries');
-  const defaults = (cfg) => call(cfg, 'GET', '/api/v1/defaults');
+  const defaults = (cfg, url) => call(cfg, 'GET', '/api/v1/defaults' + (url ? '?url=' + encodeURIComponent(url) : ''));
 
   function listFolders(cfg, gallery, path, page) {
     const p = new URLSearchParams({ gallery: gallery || '', path: path || '' });

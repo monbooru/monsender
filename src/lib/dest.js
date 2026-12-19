@@ -142,10 +142,17 @@
     async function setPage(url) {
       const seq = ++pageSeq;
       let c = '';
-      try { c = await sites.categoryFor(cfg, url); } catch (e) { /* no site list: the defaults stand */ }
+      try { c = await siteFor(url); } catch (e) { /* no site list: the defaults stand */ }
       if (seq !== pageSeq) return;
       category = c;
       refresh();
+    }
+
+    // An older monloader names no site, so the site list stands in.
+    async function siteFor(url) {
+      const d = url ? await api.defaults(cfg, url) : null;
+      if (d && d.ok && d.data && typeof d.data.site === 'string') return d.data.site;
+      return sites.categoryFor(cfg, url);
     }
 
     fillGalleries();
